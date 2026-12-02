@@ -169,6 +169,8 @@ def test_rust_cargo_builtin_profile() -> None:
         profile.forbidden_patterns
     )
     assert {"tests/**/*.rs", "tests/*_test.rs"} <= set(profile.example_globs)
+    assert "public API" in profile.instructions
+    assert "super::*" not in profile.instructions
     assert "rust-cargo" in list_profiles()
 
 
