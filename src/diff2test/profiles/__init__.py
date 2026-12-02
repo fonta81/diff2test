@@ -8,6 +8,7 @@ from typing import Any
 import yaml
 
 _FRAMEWORK_TO_PROFILE: dict[str, str] = {
+    "cargo": "rust-cargo",
     "flutter": "dart-flutter",
     "go": "go-testing",
     "jest": "typescript-jest",

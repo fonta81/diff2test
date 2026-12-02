@@ -158,6 +158,20 @@ def test_go_framework_selects_colocated_go_tests() -> None:
     assert "go-testing" in list_profiles()
 
 
+def test_rust_cargo_builtin_profile() -> None:
+    profile = select_profile("cargo")
+    assert profile == load_profile("rust-cargo")
+    assert profile.language == "rust"
+    assert profile.framework == "cargo"
+    assert profile.test_dir == "tests"
+    assert profile.test_file_pattern.format(stem="parser") == "parser_test.rs"
+    assert {"#[ignore]", "assert!(true)", "assert_eq!(true, true)"} <= set(
+        profile.forbidden_patterns
+    )
+    assert {"tests/**/*.rs", "tests/*_test.rs"} <= set(profile.example_globs)
+    assert "rust-cargo" in list_profiles()
+
+
 def test_typescript_vitest_and_jest_builtin_profiles() -> None:
     vitest_profile = select_profile("vitest")
     assert vitest_profile == load_profile("typescript-vitest")
