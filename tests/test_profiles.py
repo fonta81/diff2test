@@ -145,3 +145,14 @@ def test_writing_profiles_doc_example_is_valid_yaml(tmp_path: Path) -> None:
     assert loaded.language == "typescript"
     assert loaded.framework == "vitest"
     assert loaded.test_dir == "tests"
+
+
+def test_go_framework_selects_colocated_go_tests() -> None:
+    profile = select_profile("go")
+    assert profile == load_profile("go-testing")
+    assert profile.language == profile.framework == "go"
+    assert {"t.Skip(", "t.SkipNow("} <= set(profile.forbidden_patterns)
+    assert profile.test_dir == "."
+    assert profile.test_file_pattern.format(stem="parser") == "parser_test.go"
+    assert "**/*_test.go" in profile.example_globs
+    assert "go-testing" in list_profiles()

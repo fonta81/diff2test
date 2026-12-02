@@ -9,6 +9,7 @@ import yaml
 
 _FRAMEWORK_TO_PROFILE: dict[str, str] = {
     "flutter": "dart-flutter",
+    "go": "go-testing",
     "pytest": "python-fastapi",
 }
 

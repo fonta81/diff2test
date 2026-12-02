@@ -1,0 +1,18 @@
+name: go-testing
+language: go
+framework: go
+test_dir: "."
+test_file_pattern: "{stem}_test.go"
+example_globs:
+  - "**/*_test.go"
+instructions: |
+  Put the test beside the source in the same directory. Follow the package declaration
+  used by nearby tests and use Go's testing package with TestXxx(t *testing.T).
+  When cases exercise the same behavior, use a table of named inputs and expected
+  outcomes and run each case with t.Run. Check actual values and error behavior,
+  and report the input, actual result and expected result on failure.
+forbidden_patterns:
+  - "if true {"
+  - "t.Skip("
+  - "t.SkipNow("
+min_assertions: 1
