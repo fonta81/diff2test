@@ -162,7 +162,10 @@ _LANG_ASSERTION_RE: dict[str, re.Pattern[str]] = {
     "javascript": re.compile(r"\b(?:expect\s*\(|assert\.)"),
     "go": re.compile(r"\bt\.(?:Error|Errorf|Fatal|Fatalf|Fail)\b|\bassert\."),
     "rust": re.compile(r"\bassert(?:_eq|_ne)?!\s*\("),
-    "php": re.compile(r"\b(?:assert[A-Za-z_]\w*|expect)\s*\(", re.IGNORECASE),
+    "php": re.compile(
+        r"\b(?:assert[A-Za-z_]\w*|expect(?:Exception)?)\s*\(",
+        re.IGNORECASE,
+    ),
 }
 
 

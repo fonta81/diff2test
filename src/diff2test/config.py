@@ -185,13 +185,16 @@ def _detect_php_framework(repo_root: Path) -> tuple[str, str] | None:
 
 def detect_framework(repo_root: Path) -> tuple[str, str] | None:
     """Detect the test framework and default command from marker files in ``repo_root``."""
+    if (repo_root / "composer.json").is_file():
+        php_framework = _detect_php_framework(repo_root)
+        if php_framework is not None:
+            return php_framework
+
     for markers, framework, command in _FRAMEWORK_RULES:
         if any((repo_root / marker).is_file() for marker in markers):
             if framework == "npm":
                 return _detect_js_framework(repo_root)
             return framework, command
-    if (repo_root / "composer.json").is_file():
-        return _detect_php_framework(repo_root)
     return None
 
 

@@ -22,6 +22,10 @@ def test_count_phpunit_and_pest_tests_and_assertions() -> None:
         ("public function test_calculates_total(): void {\n    self::assertSame(2, 1 + 1);\n}\n"),
         ("it('adds values', fn () => expect(1 + 1)->toBe(2));\n"),
         ("test('adds values', fn () => expect(1 + 1)->toBe(2));\n"),
+        (
+            "public function test_throws_exception(): void {\n"
+            "    $this->expectException(InvalidArgumentException::class);\n}\n"
+        ),
     )
 
     counts = [count_assertions(code, "php") for code in examples]
