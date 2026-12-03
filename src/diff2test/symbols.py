@@ -43,6 +43,13 @@ _NON_PYTHON_PATTERNS: dict[str, tuple[re.Pattern[str], ...]] = {
             r"^\s*(?:[\w<>?]+\s+)+([A-Za-z_]\w*)\s*\([^;]*\)\s*(?:async\s*)?\{",
         ),
     ),
+    "php": (
+        re.compile(
+            r"^\s*(?:(?:public|protected|private|static|abstract|final|readonly)\s+)*"
+            r"function\s+&?\s*([A-Za-z_]\w*)\s*\(",
+        ),
+        re.compile(r"^\s*(?:(?:abstract|final|readonly)\s+)*class\s+([A-Za-z_]\w*)\b"),
+    ),
 }
 
 
@@ -199,6 +206,8 @@ def extract_changed_symbols(
         return ()
     if language == "python":
         return _extract_python_symbols(source_code, changed_lines)
+    if language == "php":
+        return _extract_regex_symbols(source_code, changed_lines, _NON_PYTHON_PATTERNS["php"])
 
     ts_result = _extract_treesitter_symbols(source_code, changed_lines, language)
     if ts_result is not None:

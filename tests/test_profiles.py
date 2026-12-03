@@ -196,3 +196,19 @@ def test_typescript_vitest_and_jest_builtin_profiles() -> None:
         jest_profile.forbidden_patterns
     )
     assert "typescript-jest" in list_profiles()
+
+
+def test_php_builtin_profiles() -> None:
+    phpunit_profile = select_profile("phpunit")
+    pest_profile = select_profile("pest")
+
+    for profile, name, framework in (
+        (phpunit_profile, "php-phpunit", "phpunit"),
+        (pest_profile, "php-pest", "pest"),
+    ):
+        assert profile.name == name
+        assert profile.language == "php"
+        assert profile.framework == framework
+        assert profile.test_dir == "tests"
+        assert profile.test_file_pattern == "{stem}Test.php"
+        assert profile.example_globs == ("tests/**/*Test.php",)

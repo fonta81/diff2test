@@ -13,6 +13,28 @@ def test_check_guards_accepts_valid_python_and_dart() -> None:
     assert count_assertions(dart_code, "dart") == (1, 1)
 
 
+def test_count_phpunit_and_pest_tests_and_assertions() -> None:
+    examples = (
+        (
+            "#[Test]\npublic function calculatesTotal(): void {\n"
+            "    $this->assertSame(2, 1 + 1);\n}\n"
+        ),
+        ("public function test_calculates_total(): void {\n    self::assertSame(2, 1 + 1);\n}\n"),
+        ("it('adds values', fn () => expect(1 + 1)->toBe(2));\n"),
+        ("test('adds values', fn () => expect(1 + 1)->toBe(2));\n"),
+        (
+            "public function test_throws_exception(): void {\n"
+            "    $this->expectException(InvalidArgumentException::class);\n}\n"
+        ),
+    )
+
+    counts = [count_assertions(code, "php") for code in examples]
+    guard_results = [check_guards(code, None, "php") for code in examples]
+
+    assert counts == [(1, 1)] * len(examples)
+    assert guard_results == [[]] * len(examples)
+
+
 def test_check_guards_rejects_empty_syntax_error_and_hollow_tests() -> None:
     assert check_guards("   ", None, "python") == ["generated test code is empty"]
 

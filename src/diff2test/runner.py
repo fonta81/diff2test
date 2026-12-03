@@ -149,6 +149,11 @@ _LANG_TEST_FUNC_RE: dict[str, re.Pattern[str]] = {
     "javascript": re.compile(r"\b(?:it|test)\s*\("),
     "go": re.compile(r"\bfunc\s+Test\w+\s*\("),
     "rust": re.compile(r"#\[test\]"),
+    "php": re.compile(
+        r"#\[\s*(?:[A-Za-z_]\w*\\)*Test(?:\s*\([^]]*\))?\s*\]"
+        r"|\bfunction\s+test\w*\s*\(|\b(?:it|test)\s*\(",
+        re.IGNORECASE,
+    ),
 }
 
 _LANG_ASSERTION_RE: dict[str, re.Pattern[str]] = {
@@ -157,6 +162,10 @@ _LANG_ASSERTION_RE: dict[str, re.Pattern[str]] = {
     "javascript": re.compile(r"\b(?:expect\s*\(|assert\.)"),
     "go": re.compile(r"\bt\.(?:Error|Errorf|Fatal|Fatalf|Fail)\b|\bassert\."),
     "rust": re.compile(r"\bassert(?:_eq|_ne)?!\s*\("),
+    "php": re.compile(
+        r"\b(?:assert[A-Za-z_]\w*|expect(?:Exception)?)\s*\(",
+        re.IGNORECASE,
+    ),
 }
 
 

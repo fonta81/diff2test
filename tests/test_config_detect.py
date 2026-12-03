@@ -143,3 +143,73 @@ def test_detect_js_framework_priority_and_malformed_fallback(tmp_path: Path) -> 
     # Malformed package.json falls back cleanly to npm
     pkg.write_text("{not valid json", encoding="utf-8")
     assert detect_framework(tmp_path) == ("npm", "npm test -- {test_path}")
+
+
+@pytest.mark.parametrize(
+    ("dependencies", "expected"),
+    [
+        (
+            {"require-dev": {"pestphp/pest": "^3.0"}},
+            ("pest", "vendor/bin/pest {test_path}"),
+        ),
+        (
+            {"require": {"phpunit/phpunit": "^11.0"}},
+            ("phpunit", "vendor/bin/phpunit {test_path}"),
+        ),
+        (
+            {
+                "require": {"phpunit/phpunit": "^11.0"},
+                "require-dev": {"pestphp/pest": "^3.0"},
+            },
+            ("pest", "vendor/bin/pest {test_path}"),
+        ),
+    ],
+)
+def test_detect_php_framework_from_composer(
+    tmp_path: Path,
+    dependencies: dict[str, dict[str, str]],
+    expected: tuple[str, str],
+) -> None:
+    (tmp_path / "composer.json").write_text(json.dumps(dependencies), encoding="utf-8")
+
+    assert detect_framework(tmp_path) == expected
+
+
+@pytest.mark.parametrize(
+    "composer_content",
+    ["{not valid json", json.dumps({"require": {"vendor/other": "^1.0"}})],
+)
+def test_detect_php_framework_ignores_invalid_or_unrecognized_composer(
+    tmp_path: Path,
+    composer_content: str,
+) -> None:
+    (tmp_path / "composer.json").write_text(composer_content, encoding="utf-8")
+
+    assert detect_framework(tmp_path) is None
+
+
+@pytest.mark.parametrize(
+    ("dependencies", "expected"),
+    [
+        (
+            {"require-dev": {"pestphp/pest": "^3.0"}},
+            ("pest", "vendor/bin/pest {test_path}"),
+        ),
+        (
+            {"require-dev": {"phpunit/phpunit": "^11.0"}},
+            ("phpunit", "vendor/bin/phpunit {test_path}"),
+        ),
+    ],
+)
+def test_detect_composer_php_framework_before_js_markers(
+    tmp_path: Path,
+    dependencies: dict[str, dict[str, str]],
+    expected: tuple[str, str],
+) -> None:
+    (tmp_path / "composer.json").write_text(json.dumps(dependencies), encoding="utf-8")
+    (tmp_path / "package.json").write_text(
+        json.dumps({"devDependencies": {"jest": "^29.0.0"}}),
+        encoding="utf-8",
+    )
+
+    assert detect_framework(tmp_path) == expected

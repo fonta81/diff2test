@@ -107,6 +107,8 @@ _JEST_DEPS = frozenset({"jest", "ts-jest", "@jest/globals"})
 _VITEST_CMD = "npx vitest run {test_path}"
 _JEST_CMD = "npx jest --watchAll=false {test_path}"
 _NPM_CMD = "npm test -- {test_path}"
+_PEST_CMD = "vendor/bin/pest {test_path}"
+_PHPUNIT_CMD = "vendor/bin/phpunit {test_path}"
 
 
 class ConfigError(ValueError):
@@ -159,8 +161,36 @@ def _detect_js_framework(repo_root: Path) -> tuple[str, str]:
     return "npm", _NPM_CMD
 
 
+def _detect_php_framework(repo_root: Path) -> tuple[str, str] | None:
+    """Detect Pest or PHPUnit from Composer dependencies."""
+    try:
+        parsed = json.loads((repo_root / "composer.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+
+    if not isinstance(parsed, dict):
+        return None
+
+    dependencies: set[str] = set()
+    for section in ("require", "require-dev"):
+        block = parsed.get(section)
+        if isinstance(block, dict):
+            dependencies.update(str(package) for package in block)
+
+    if "pestphp/pest" in dependencies:
+        return "pest", _PEST_CMD
+    if "phpunit/phpunit" in dependencies:
+        return "phpunit", _PHPUNIT_CMD
+    return None
+
+
 def detect_framework(repo_root: Path) -> tuple[str, str] | None:
     """Detect the test framework and default command from marker files in ``repo_root``."""
+    if (repo_root / "composer.json").is_file():
+        php_framework = _detect_php_framework(repo_root)
+        if php_framework is not None:
+            return php_framework
+
     for markers, framework, command in _FRAMEWORK_RULES:
         if any((repo_root / marker).is_file() for marker in markers):
             if framework == "npm":

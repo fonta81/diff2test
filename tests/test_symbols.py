@@ -47,6 +47,23 @@ def test_extract_non_python_symbols() -> None:
     assert extract_changed_symbols(dart_code, {3}, "dart") == ("fetchName",)
 
 
+def test_extract_php_functions_and_classes_for_changed_lines() -> None:
+    php_code = """<?php
+namespace App;
+function calculate(): int {
+    return 1;
+}
+final class InvoiceService {
+    public string $currency = 'USD';
+}
+"""
+
+    assert extract_changed_symbols(php_code, {4, 7}, "php") == (
+        "calculate",
+        "InvoiceService",
+    )
+
+
 def test_enrich_with_symbols_reads_repo_file(tmp_path: Path) -> None:
     src_dir = tmp_path / "src"
     src_dir.mkdir()
