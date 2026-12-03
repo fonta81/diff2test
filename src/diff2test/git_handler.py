@@ -27,6 +27,7 @@ _EXTENSION_LANGUAGE: dict[str, str] = {
     ".cjs": "javascript",
     ".go": "go",
     ".rs": "rust",
+    ".php": "php",
 }
 
 
