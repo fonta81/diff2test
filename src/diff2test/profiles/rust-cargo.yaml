@@ -1,0 +1,23 @@
+name: rust-cargo
+language: rust
+framework: cargo
+test_dir: tests
+test_file_pattern: "{stem}_test.rs"
+example_globs:
+  - "tests/**/*.rs"
+  - "tests/*_test.rs"
+instructions: |
+  Write idiomatic Rust tests for Cargo.
+  For integration-test files under tests/, use #[test] and import the crate public API
+  with explicit imports such as `use my_crate::Symbol;`.
+  When adding inline unit tests to a source module, use #[cfg(test)] with a tests module
+  and #[test] functions that follow the project's existing module conventions.
+  Do not assume private implementation details in integration tests.
+  Use assert!, assert_eq!, and assert_ne! for concrete success, error, and edge cases.
+  Use #[should_panic] only when panic behavior is the behavior under test.
+  Prefer descriptive test names and test one behavior clearly.
+forbidden_patterns:
+  - "#[ignore]"
+  - "assert!(true)"
+  - "assert_eq!(true, true)"
+min_assertions: 1
