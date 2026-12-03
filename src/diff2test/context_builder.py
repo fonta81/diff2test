@@ -17,6 +17,7 @@ _TEST_FILE_EXTS: dict[str, tuple[str, ...]] = {
     "javascript": (".js", ".jsx", ".mjs", ".cjs"),
     "go": (".go",),
     "rust": (".rs",),
+    "php": (".php",),
 }
 
 
@@ -29,7 +30,11 @@ def _strip_source_root(posix_path: str, language: str) -> PurePosixPath:
         return PurePosixPath(parts[1])
     if language == "dart" and len(parts) >= 2 and parts[0] == "lib":
         return PurePosixPath(*parts[1:])
-    if language in {"typescript", "javascript", "rust"} and len(parts) >= 2 and parts[0] == "src":
+    if (
+        language in {"typescript", "javascript", "rust", "php"}
+        and len(parts) >= 2
+        and parts[0] == "src"
+    ):
         return PurePosixPath(*parts[1:])
     return PurePosixPath(posix_path)
 
@@ -49,6 +54,8 @@ def _base_test_parts(
             "npm": "typescript",
             "go": "go",
             "cargo": "rust",
+            "pest": "php",
+            "phpunit": "php",
         }.get(framework, "")
 
     rel = _strip_source_root(change.path.replace("\\", "/"), lang)
@@ -78,6 +85,11 @@ def _base_test_parts(
             PurePosixPath("tests") / parent if str(parent) != "." else PurePosixPath("tests")
         )
         return test_parent, stem, "_test.rs"
+    if lang == "php":
+        test_parent = (
+            PurePosixPath("tests") / parent if str(parent) != "." else PurePosixPath("tests")
+        )
+        return test_parent, stem, "Test.php"
 
     test_parent = PurePosixPath("tests") / parent if str(parent) != "." else PurePosixPath("tests")
     return test_parent, f"test_{stem}", ext or ".txt"
@@ -163,6 +175,8 @@ def _is_candidate_test_file(rel_path: Path, language: str) -> bool:
         return ".test." in name or ".spec." in name
     if language == "rust":
         return name.endswith("_test.rs") or "tests" in parts
+    if language == "php":
+        return name.endswith("Test.php")
     return "test" in parts or "tests" in parts or name.startswith("test_") or "_test." in name
 
 

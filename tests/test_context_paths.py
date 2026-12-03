@@ -142,3 +142,36 @@ def test_resolve_test_path_honors_profile_test_dir_and_pattern(tmp_path: Path) -
         ).as_posix()
         == "tests/test_calc.py"
     )
+
+
+def test_resolve_test_path_php_mirrors_source_path(tmp_path: Path) -> None:
+    assert (
+        resolve_test_path(
+            tmp_path,
+            _change("src/Services/Invoice.php", "php"),
+            "phpunit",
+        ).as_posix()
+        == "tests/Services/InvoiceTest.php"
+    )
+    assert (
+        resolve_test_path(
+            tmp_path,
+            _change("src/Services/Invoice.php", ""),
+            "pest",
+        ).as_posix()
+        == "tests/Services/InvoiceTest.php"
+    )
+
+
+def test_resolve_test_path_php_avoids_collisions(tmp_path: Path) -> None:
+    existing = tmp_path / "tests" / "Services" / "InvoiceTest.php"
+    existing.parent.mkdir(parents=True)
+    existing.write_text("<?php // existing\n", encoding="utf-8")
+
+    resolved = resolve_test_path(
+        tmp_path,
+        _change("src/Services/Invoice.php", "php"),
+        "phpunit",
+    )
+
+    assert resolved.as_posix() == "tests/Services/Invoice_diff2testTest.php"
