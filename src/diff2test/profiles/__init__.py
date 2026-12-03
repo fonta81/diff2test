@@ -12,6 +12,8 @@ _FRAMEWORK_TO_PROFILE: dict[str, str] = {
     "flutter": "dart-flutter",
     "go": "go-testing",
     "jest": "typescript-jest",
+    "pest": "php-pest",
+    "phpunit": "php-phpunit",
     "pytest": "python-fastapi",
     "vitest": "typescript-vitest",
 }

@@ -82,3 +82,18 @@ def test_find_example_tests_discovers_nested_php_test_files(tmp_path: Path) -> N
     examples = find_example_tests(tmp_path, change)
 
     assert [path.as_posix() for path in examples] == ["tests/Services/InvoiceTest.php"]
+
+
+def test_builtin_php_profile_discovers_php_examples(tmp_path: Path) -> None:
+    from diff2test.profiles import select_profile
+
+    _write(tmp_path / "tests" / "Services" / "InvoiceTest.php", "<?php class InvoiceTest {}")
+    _write(tmp_path / "tests" / "Services" / "Helper.php", "<?php class Helper {}")
+    change = FileChange(path="src/Services/Invoice.php", status="M", language="php")
+    profile = select_profile("pest")
+
+    assert profile.name == "php-pest"
+
+    examples = find_example_tests(tmp_path, change, profile=profile)
+
+    assert [path.as_posix() for path in examples] == ["tests/Services/InvoiceTest.php"]

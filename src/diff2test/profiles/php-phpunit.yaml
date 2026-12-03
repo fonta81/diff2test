@@ -1,0 +1,16 @@
+name: php-phpunit
+language: php
+framework: phpunit
+test_dir: tests
+test_file_pattern: "{stem}Test.php"
+example_globs:
+  - "tests/**/*Test.php"
+instructions: |
+  Write idiomatic PHPUnit tests in a class extending PHPUnit\Framework\TestCase.
+  Use test-prefixed methods or the #[Test] attribute, and use PHPUnit assertions such as
+  $this->assertSame() or $this->expectException() for concrete behavior and error cases.
+  Follow the project's namespaces and existing test conventions.
+forbidden_patterns:
+  - "markTestSkipped("
+  - "#[Ignore]"
+min_assertions: 1

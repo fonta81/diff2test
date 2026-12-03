@@ -1,0 +1,15 @@
+name: php-pest
+language: php
+framework: pest
+test_dir: tests
+test_file_pattern: "{stem}Test.php"
+example_globs:
+  - "tests/**/*Test.php"
+instructions: |
+  Write idiomatic Pest tests using test() or it() declarations and expect() chains.
+  Cover concrete behavior, edge cases, and error conditions; follow nearby test conventions
+  and only reference functions, classes, and imports that exist in the source.
+forbidden_patterns:
+  - "->skip("
+  - "expect(true)->toBeTrue()"
+min_assertions: 1
