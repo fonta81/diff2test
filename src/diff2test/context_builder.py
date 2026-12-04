@@ -27,6 +27,8 @@ _TEST_FILE_EXTS: dict[str, tuple[str, ...]] = {
     "go": (".go",),
     "rust": (".rs",),
     "php": (".php",),
+    "java": (".java",),
+    "kotlin": (".kt",),
 }
 
 
@@ -45,15 +47,41 @@ def _strip_source_root(posix_path: str, language: str) -> PurePosixPath:
         and parts[0] == "src"
     ):
         return PurePosixPath(*parts[1:])
+    if language in {"java", "kotlin"}:
+        for idx in range(len(parts) - 2):
+            if parts[idx] == "src" and parts[idx + 1] == "main" and parts[idx + 2] == language:
+                return PurePosixPath(*parts[idx + 3 :])
+        if parts and parts[0] == "src":
+            return PurePosixPath(*parts[1:])
+        return PurePosixPath(posix_path)
     return PurePosixPath(posix_path)
+
+
+def _jvm_test_parent_parts(parts: list[str], language: str) -> list[str]:
+    for idx in range(len(parts) - 2):
+        if parts[idx] == "src" and parts[idx + 1] == "main" and parts[idx + 2] == language:
+            return [
+                *parts[:idx],
+                "src",
+                "test",
+                language,
+                *parts[idx + 3 : -1],
+            ]
+
+    source_parent = list(parts[:-1])
+    if source_parent and source_parent[0] == "src":
+        source_parent = source_parent[1:]
+    return ["src", "test", language, *source_parent]
 
 
 def _base_test_parts(
     change: FileChange,
     framework: str | None,
+    *,
+    language: str | None = None,
 ) -> tuple[PurePosixPath, str, str]:
     """Return ``(parent_dir, stem_base, test_suffix_with_ext)``."""
-    lang = change.language
+    lang = language or change.language
     if not lang and framework:
         lang = {
             "pytest": "python",
@@ -65,6 +93,8 @@ def _base_test_parts(
             "cargo": "rust",
             "pest": "php",
             "phpunit": "php",
+            "maven": "java",
+            "gradle": "java",
         }.get(framework, "")
 
     rel = _strip_source_root(change.path.replace("\\", "/"), lang)
@@ -99,6 +129,11 @@ def _base_test_parts(
             PurePosixPath("tests") / parent if str(parent) != "." else PurePosixPath("tests")
         )
         return test_parent, stem, "Test.php"
+    if lang in {"java", "kotlin"}:
+        parts = list(PurePosixPath(change.path.replace("\\", "/")).parts)
+        test_parent = PurePosixPath(*_jvm_test_parent_parts(parts, lang))
+        default_ext = ".java" if lang == "java" else ".kt"
+        return test_parent, stem, f"Test{ext or default_ext}"
 
     test_parent = PurePosixPath("tests") / parent if str(parent) != "." else PurePosixPath("tests")
     return test_parent, f"test_{stem}", ext or ".txt"
@@ -111,6 +146,13 @@ def _resolve_profile_dir(
 ) -> PurePosixPath:
     if profile.language == "generic" and profile.test_dir.strip("/") == "tests":
         parent, _, _ = _base_test_parts(change, framework)
+        return parent
+
+    if (
+        profile.language in {"java", "kotlin"}
+        and profile.test_dir.strip("/") == f"src/test/{profile.language}"
+    ):
+        parent, _, _ = _base_test_parts(change, framework, language=profile.language)
         return parent
 
     norm_dir = profile.test_dir.strip()
@@ -186,6 +228,10 @@ def _is_candidate_test_file(rel_path: Path, language: str) -> bool:
         return name.endswith("_test.rs") or "tests" in parts
     if language == "php":
         return name.endswith("Test.php")
+    if language == "java":
+        return name.endswith("Test.java")
+    if language == "kotlin":
+        return name.endswith("Test.kt")
     return "test" in parts or "tests" in parts or name.startswith("test_") or "_test." in name
 
 
@@ -254,7 +300,12 @@ def find_example_tests(
         stem_lower = rel_path.stem.lower()
         score = 0.0
 
-        if stem_lower in {f"test_{source_stem}", f"{source_stem}_test", f"{source_stem}.test"}:
+        if stem_lower in {
+            f"test_{source_stem}",
+            f"{source_stem}_test",
+            f"{source_stem}.test",
+            f"{source_stem}test",
+        }:
             score += 100.0
         if source_dir_parts and source_dir_parts.issubset(
             {p.lower() for p in rel_path.parent.parts}
