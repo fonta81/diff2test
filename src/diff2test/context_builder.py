@@ -477,7 +477,11 @@ def build_context(
         if cfg.profile and cfg.profile != "auto":
             active_profile = load_profile(cfg.profile, repo_root=repo_root)
         else:
-            active_profile = select_profile(cfg.framework, repo_root=repo_root)
+            active_profile = select_profile(
+                cfg.framework,
+                repo_root=repo_root,
+                language=change.language,
+            )
 
     example_paths = find_example_tests(repo_root, change, limit=2, profile=active_profile)
     example_list = [

@@ -434,7 +434,11 @@ def generate_with_healing(
     full_suite: bool = False,
 ) -> GenerationResult:
     """Generate, guard-check, and run tests with up to ``cfg.max_retries`` attempts."""
-    active_profile = profile or select_profile(cfg.framework, repo_root=repo_root)
+    active_profile = profile or select_profile(
+        cfg.framework,
+        repo_root=repo_root,
+        language=ctx.source_file.language,
+    )
     rel_test_path = Path(ctx.target_test_path)
     attempts: list[Attempt] = []
     previous_passing_guard_code: str | None = None
