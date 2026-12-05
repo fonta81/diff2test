@@ -57,21 +57,26 @@ def _strip_source_root(posix_path: str, language: str) -> PurePosixPath:
     return PurePosixPath(posix_path)
 
 
-def _jvm_test_parent_parts(parts: list[str], language: str) -> list[str]:
+def _jvm_test_parent_parts(
+    parts: list[str],
+    source_language: str,
+    test_language: str | None = None,
+) -> list[str]:
+    test_language = test_language or source_language
     for idx in range(len(parts) - 2):
-        if parts[idx] == "src" and parts[idx + 1] == "main" and parts[idx + 2] == language:
+        if parts[idx] == "src" and parts[idx + 1] == "main" and parts[idx + 2] == source_language:
             return [
                 *parts[:idx],
                 "src",
                 "test",
-                language,
+                test_language,
                 *parts[idx + 3 : -1],
             ]
 
     source_parent = list(parts[:-1])
     if source_parent and source_parent[0] == "src":
         source_parent = source_parent[1:]
-    return ["src", "test", language, *source_parent]
+    return ["src", "test", test_language, *source_parent]
 
 
 def _base_test_parts(
@@ -152,8 +157,10 @@ def _resolve_profile_dir(
         profile.language in {"java", "kotlin"}
         and profile.test_dir.strip("/") == f"src/test/{profile.language}"
     ):
-        parent, _, _ = _base_test_parts(change, framework, language=profile.language)
-        return parent
+        parts = list(PurePosixPath(change.path.replace("\\", "/")).parts)
+        return PurePosixPath(
+            *_jvm_test_parent_parts(parts, change.language or profile.language, profile.language)
+        )
 
     norm_dir = profile.test_dir.strip()
     if norm_dir in {".", "./"}:

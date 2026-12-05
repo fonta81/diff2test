@@ -226,6 +226,17 @@ def test_resolve_test_path_jvm_preserves_module_prefix(tmp_path: Path) -> None:
     assert resolved.as_posix() == "service/src/test/java/com/example/CalcTest.java"
 
 
+def test_resolve_explicit_jvm_profile_strips_changed_language_source_root(tmp_path: Path) -> None:
+    change = _change("service/src/main/kotlin/com/example/Calc.kt", "kotlin")
+    resolved = resolve_test_path(
+        tmp_path,
+        change,
+        "maven",
+        profile=_jvm_profile("java"),
+    )
+    assert resolved.as_posix() == "service/src/test/java/com/example/CalcTest.java"
+
+
 def test_resolve_test_path_jvm_without_src_main_uses_test_root(tmp_path: Path) -> None:
     change = _change("com/example/Calc.kt", "kotlin")
     resolved = resolve_test_path(
